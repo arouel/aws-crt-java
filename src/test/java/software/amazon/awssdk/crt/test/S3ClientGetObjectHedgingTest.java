@@ -88,6 +88,14 @@ public class S3ClientGetObjectHedgingTest extends CrtTestFixture {
         assertEquals(Boolean.FALSE, new S3ClientOptions().withGetObjectHedging(false).getGetObjectHedging());
     }
 
+    @Test
+    public void testDefaultUploadPartHedgingIsNotSetByDefault() {
+        assertNull(new S3ClientOptions().getDefaultUploadPartHedging());
+        assertEquals(Boolean.TRUE, new S3ClientOptions().withDefaultUploadPartHedging(true).getDefaultUploadPartHedging());
+        assertEquals(Boolean.FALSE,
+                new S3ClientOptions().withDefaultUploadPartHedging(false).getDefaultUploadPartHedging());
+    }
+
     /*
      * The CRT records the end of the send after the socket write completes. A fast server can answer before that.
      * The native code sets the timestamps, so this test sets them with reflection.

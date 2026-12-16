@@ -361,7 +361,8 @@ JNIEXPORT jlong JNICALL Java_software_amazon_awssdk_crt_s3_S3Client_s3ClientNew(
     jdouble disk_throughput_gbps,
     jboolean direct_io,
     jobject jni_buffer_pool /* optional S3DirectBufferPool, may be NULL */,
-    jint jni_get_object_hedging) {
+    jint jni_get_object_hedging,
+    jint jni_default_upload_part_hedging) {
     (void)jni_class;
     aws_cache_jni_ids(env);
 
@@ -376,6 +377,11 @@ JNIEXPORT jlong JNICALL Java_software_amazon_awssdk_crt_s3_S3Client_s3ClientNew(
 
     if (jni_get_object_hedging < 0 || jni_get_object_hedging > (jint)AWS_TRIBOOL_TRUE) {
         aws_jni_throw_illegal_argument_exception(env, "Invalid GET hedging setting");
+        return (jlong)NULL;
+    }
+
+    if (jni_default_upload_part_hedging < 0 || jni_default_upload_part_hedging > (jint)AWS_TRIBOOL_TRUE) {
+        aws_jni_throw_illegal_argument_exception(env, "Invalid default UploadPart hedging setting");
         return (jlong)NULL;
     }
 
@@ -490,6 +496,7 @@ JNIEXPORT jlong JNICALL Java_software_amazon_awssdk_crt_s3_S3Client_s3ClientNew(
         /* TODO: Force sequential delivery for java, until out of order pause/resume picked up from java sdk */
         .out_of_order_delivery = AWS_TRIBOOL_FALSE,
         .get_object_hedging = (enum aws_tribool)jni_get_object_hedging,
+        .default_upload_part_hedging = (enum aws_tribool)jni_default_upload_part_hedging,
     };
 
     struct aws_http_connection_monitoring_options monitoring_options;

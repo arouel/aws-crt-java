@@ -87,6 +87,9 @@ public class S3ClientOptions {
     /** Optional. See {@link #withGetObjectHedging}. Null means not set. */
     private Boolean getObjectHedging;
 
+    /** Optional. See {@link #withDefaultUploadPartHedging}. Null means not set. */
+    private Boolean defaultUploadPartHedging;
+
     public S3ClientOptions() {
         this.computeContentMd5 = false;
     }
@@ -451,6 +454,38 @@ public class S3ClientOptions {
      */
     public Boolean getGetObjectHedging() {
         return getObjectHedging;
+    }
+
+    /**
+     * Turns the first-byte timeout on for the UploadPart requests of {@code DEFAULT} meta requests. If a
+     * part gets no response before the timeout, the client sends the part again at once on another
+     * connection. The timeout, the hedge budget, and the rules for a hedge are the same as for
+     * {@link #withGetObjectHedging}, and the parts share the controller of the UploadPart requests of
+     * {@code PUT_OBJECT} meta requests.
+     *
+     * The default is off. The client cannot see the encryption of the upload that such a request belongs
+     * to. For an SSE-KMS, DSSE-KMS, or SSE-C upload, or for an S3 Express upload, S3 gives a different
+     * ETag to each upload of the same part. If S3 completes the abandoned upload after the new one, the
+     * ETag that the caller sends to CompleteMultipartUpload does not match the stored part, and the upload
+     * fails with {@code InvalidPart}. Turn this on only if all multipart uploads of the caller have
+     * deterministic part ETags, that is, uploads to buckets without SSE-KMS, DSSE-KMS, or SSE-C
+     * encryption, and not to S3 Express. The setting has no effect on {@code PUT_OBJECT} meta requests.
+     * The timeout is always off if retries are off.
+     *
+     * @param defaultUploadPartHedging true to turn the timeout on, false or null to leave it off
+     * @return this
+     */
+    public S3ClientOptions withDefaultUploadPartHedging(Boolean defaultUploadPartHedging) {
+        this.defaultUploadPartHedging = defaultUploadPartHedging;
+        return this;
+    }
+
+    /**
+     * @return true or false if the timeout for the UploadPart requests of {@code DEFAULT} meta requests
+     *         was set, or null if not set
+     */
+    public Boolean getDefaultUploadPartHedging() {
+        return defaultUploadPartHedging;
     }
 
     /**

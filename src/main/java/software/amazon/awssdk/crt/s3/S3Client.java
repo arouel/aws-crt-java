@@ -195,7 +195,8 @@ public class S3Client extends CrtResource {
                     diskThroughputGbps,
                     directIo,
                     directBufferPool,
-                    toNativeTribool(options.getGetObjectHedging())));
+                    toNativeTribool(options.getGetObjectHedging()),
+                    toNativeTribool(options.getDefaultUploadPartHedging())));
         } catch (RuntimeException | Error e) {
             // No native client means no shutdown callback: free the pool here.
             // close() is idempotent, so this is safe even if the native client
@@ -539,7 +540,8 @@ public class S3Client extends CrtResource {
             double diskThroughputGbps,
             boolean directIo,
             S3DirectBufferPool directByteBufferPool,
-            int getObjectHedging) throws CrtRuntimeException;
+            int getObjectHedging,
+            int defaultUploadPartHedging) throws CrtRuntimeException;
 
     private static native void s3ClientDestroy(long client);
 
